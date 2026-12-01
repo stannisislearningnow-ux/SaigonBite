@@ -83,13 +83,13 @@ Install the following before running the application:
 
 - .NET 8 SDK.
 - Visual Studio 2022 with the ASP.NET and web development workload, or the .NET CLI.
-- SQL Server Express (the default configuration uses `.\\SQLEXPRESS`).
+- SQL Server Express (the default configuration uses `.\SQLEXPRESS`).
 - SQL Server Management Studio (SSMS), or another SQL client, to execute the database script.
 
 ## Database setup
 
 1. Clone the repository and open `SaigonBite.sln` in Visual Studio 2022.
-2. Start the SQL Server Express instance `.\\SQLEXPRESS`.
+2. Start the SQL Server Express instance `.\SQLEXPRESS`.
 3. Open `sql/01_Create_SaigonBite.sql` in SSMS and execute it. The script creates the `SaigonBiteDb` database and the required tables.
 4. Check the `SaigonBite` connection string in `appsettings.json`. The default value is configured for local SQL Server Express with Windows Authentication:
 
