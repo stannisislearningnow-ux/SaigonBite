@@ -1,0 +1,154 @@
+@{
+    var title = ViewData["Title"]?.ToString() ?? "SaigonBite";
+    var role = User.FindFirst("CustomerType")?.Value ?? "";
+    var isCustomer = User.IsInRole("LocalCustomer") || User.IsInRole("ForeignTourist");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@title · SaigonBite</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/saigonbite.css" asp-append-version="true" />
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar">
+        @if (isCustomer)
+        {
+            <a class="brand-lockup" asp-controller="Browse" asp-action="Index">
+                <span class="brand-mark">S</span>
+                <span><strong>saigonbite</strong><small>CLOUD KITCHEN NETWORK</small></span>
+            </a>
+        }
+        else
+        {
+            <a class="brand-lockup" asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Browse/Index">
+                <span class="brand-mark">S</span>
+                <span><strong>saigonbite</strong><small>CLOUD KITCHEN NETWORK</small></span>
+            </a>
+        }
+        <div class="side-label">WORKSPACE</div>
+        <nav class="side-nav">
+            @if (isCustomer)
+            {
+                <a asp-controller="Browse" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString()=="Browse" ? "active":"")"><span>⌂</span>Overview</a>
+                <a asp-controller="Browse" asp-action="Index"><span>◫</span>Browse hubs</a>
+                <a asp-controller="Orders" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString()=="Orders" ? "active":"")"><span>▤</span>My orders</a>
+            }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="/Browse/Index"><span>⌕</span>Sign in to browse hubs</a>
+                <a asp-controller="Account" asp-action="Register"><span>＋</span>Create account</a>
+            }
+            @if (role == "KitchenStaff" || role == "Shipper" || role == "SystemAdmin")
+            {
+                <a asp-controller="Operations" asp-action="Queue"><span>◷</span>Order queue</a>
+            }
+            @if (role == "SystemAdmin")
+            {
+                <a asp-controller="Revenue" asp-action="Index"><span>▥</span>Revenue report</a>
+            }
+        </nav>
+        <div class="side-label account-label">HELP & ACCOUNT</div>
+        <nav class="side-nav">
+            <a href="#" onclick="return false"><span>?</span>Support centre</a>
+            <a href="#" onclick="return false"><span>⚙</span>Settings</a>
+        </nav>
+        <div class="sidebar-user">
+            <span class="user-avatar">F5</span>
+            <span><strong>Team F5</strong><small>@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Customer")</small></span>
+        </div>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div class="mobile-brand"><span class="brand-mark">S</span><strong>saigonbite</strong></div>
+            <div class="topbar-spacer"></div>
+            <button class="language-pill" type="button" id="languageToggle" aria-label="Toggle language">EN / VI</button>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <div class="profile-chip"><span class="profile-avatar">@((User.Identity.Name ?? "U").Substring(0,1).ToUpper())</span><span><strong>@User.Identity.Name</strong><small>@role</small></span></div>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="logout-form">
+                    <button type="submit" class="btn-logout">Sign out</button>
+                </form>
+            }
+            else
+            {
+                <a class="btn-logout" asp-controller="Account" asp-action="Login">Sign in</a>
+            }
+        </header>
+        <div class="content-wrap">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">@success<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-warning alert-dismissible fade show" role="alert">@error<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+            }
+            @RenderBody()
+        </div>
+        <footer class="footer-note">SaigonBite · Food from local kitchens, delivered with care</footer>
+    </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Starter EN/VI toggle for common static UI labels. For production-level coverage,
+    // move these strings into ASP.NET localization resource files.
+    const saigonBiteTranslations = {
+        "Overview": "Tổng quan", "Browse hubs": "Khám phá bếp", "My orders": "Đơn hàng của tôi",
+        "Order queue": "Hàng đợi đơn", "Revenue report": "Báo cáo doanh thu",
+        "Support centre": "Trung tâm hỗ trợ", "Settings": "Cài đặt", "Sign in": "Đăng nhập",
+        "Sign out": "Đăng xuất", "Discover hubs": "Khám phá bếp", "Recommended hubs": "Bếp đề xuất",
+        "Choose one kitchen for your entire order.": "Chọn một bếp cho toàn bộ đơn hàng.",
+        "Browse": "Khám phá", "Checkout": "Thanh toán", "Your order": "Đơn hàng của bạn",
+        "Delivery details": "Thông tin giao hàng", "Payment method": "Phương thức thanh toán",
+        "Price breakdown": "Chi tiết giá", "Item subtotal": "Tạm tính món ăn",
+        "Quiet Kitchen discount": "Ưu đãi bếp vắng", "Voucher discount": "Giảm giá mã ưu đãi",
+        "Delivery fee": "Phí giao hàng", "Rush-hour surcharge": "Phụ phí giờ cao điểm",
+        "Heavy-rain surcharge": "Phụ phí mưa lớn", "Total": "Tổng cộng",
+        "Order summary": "Tóm tắt đơn hàng", "Order progress": "Tiến trình đơn hàng",
+        "Cancel order": "Hủy đơn hàng", "Edit items": "Sửa món", "Search": "Tìm kiếm",
+        "All dishes": "Tất cả món", "Need help?": "Cần trợ giúp?",
+        "Contact support": "Liên hệ hỗ trợ", "Apply filters": "Áp dụng bộ lọc",
+        "Start an order": "Đặt món mới", "Edit your items": "Chỉnh sửa món ăn",
+        "Delivery address": "Địa chỉ giao hàng", "Delivery note": "Ghi chú giao hàng",
+        "Customer type": "Loại khách hàng", "Order history": "Lịch sử đơn hàng",
+        "Order tracking": "Theo dõi đơn hàng", "Order operations": "Vận hành đơn hàng"
+    };
+    const languageButton = document.getElementById("languageToggle");
+    const originalTextNodes = new WeakMap();
+
+    function setSaigonBiteLanguage(language) {
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) {
+            if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue || "");
+            const original = originalTextNodes.get(node);
+            let translated = original;
+            if (language === "vi") {
+                for (const [english, vietnamese] of Object.entries(saigonBiteTranslations)) {
+                    translated = translated.replaceAll(english, vietnamese);
+                }
+            }
+            node.nodeValue = translated;
+        }
+        document.documentElement.lang = language;
+        if (languageButton) {
+            languageButton.textContent = language === "vi" ? "VI / EN" : "EN / VI";
+            languageButton.classList.toggle("is-active", language === "vi");
+        }
+        sessionStorage.setItem("saigonbite-language", language);
+    }
+
+    languageButton?.addEventListener("click", () => {
+        const current = sessionStorage.getItem("saigonbite-language") || "en";
+        setSaigonBiteLanguage(current === "en" ? "vi" : "en");
+    });
+    if (sessionStorage.getItem("saigonbite-language") === "vi") setSaigonBiteLanguage("vi");
+</script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
