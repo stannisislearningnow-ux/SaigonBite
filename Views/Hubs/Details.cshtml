@@ -1,0 +1,50 @@
+@model HubDetailsVm
+@{
+    var hub = Model.Details.Summary;
+    ViewData["Title"] = hub.Name;
+    var width = Math.Clamp(hub.CurrentLoadPercent, 0m, 100m);
+    var loadClass = !hub.IsActive ? "inactive" : hub.CurrentLoadPercent >= 90m ? "blocked" : hub.CurrentLoadPercent >= 70m ? "busy" : "normal";
+}
+<div class="uc2-page">
+    <div class="page-heading">
+        <div><div class="eyebrow">HUB DETAILS · UC2</div><h1>@hub.Name</h1><p>@hub.Address · @hub.District</p></div>
+        <div class="uc2-heading-actions">
+            <a asp-action="Index" class="btn-outline-soft">Back</a>
+            @if (hub.IsActive) { <a asp-action="Edit" asp-route-id="@hub.HubId" class="btn-primary-orange">Edit hub</a> }
+        </div>
+    </div>
+    <div class="uc2-kpi-grid uc2-detail-kpis">
+        <section class="uc2-kpi-card"><span>Kitchen capacity</span><strong>@hub.Capacity</strong><small>Concurrent orders</small></section>
+        <section class="uc2-kpi-card"><span>Active orders</span><strong>@hub.ActiveOrderCount</strong><small>Confirmed + Preparing</small></section>
+        <section class="uc2-kpi-card"><span>Current load</span><strong>@hub.CurrentLoadPercent.ToString("N1")%</strong><small>@hub.StatusLabel</small></section>
+        <section class="uc2-kpi-card"><span>Hub status</span><strong class="uc2-status-large">@(hub.IsActive ? "Active" : "Inactive")</strong><small>@(hub.AcceptingOrders ? "Accepting new orders" : "Not accepting new orders")</small></section>
+    </div>
+    <div class="uc2-details-grid">
+        <section class="panel-card">
+            <div class="uc2-section-head"><div><h2>Capacity overview</h2><p>Live usage of concurrent kitchen capacity.</p></div><span class="uc2-status @loadClass">@hub.StatusLabel</span></div>
+            <div class="uc2-big-load">@hub.CurrentLoadPercent.ToString("N1")<span>%</span></div>
+            <div class="uc2-progress uc2-progress-large"><span class="@loadClass" style="width:@(width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
+            <div class="uc2-capacity-meta"><span>@hub.ActiveOrderCount active orders</span><span>@hub.Capacity total capacity</span></div>
+            <div class="uc2-info-note"><strong>BR8 capacity rule</strong><span>New orders are blocked when current load is 90% or above. UC1 independently validates this rule again before placing an order.</span></div>
+        </section>
+        <section class="panel-card">
+            <div class="uc2-section-head"><div><h2>Virtual brands</h2><p>Brands connected through HubBrands.</p></div></div>
+            @if (Model.ActiveBrandNames.Count == 0 && Model.InactiveBrandNames.Count == 0)
+            {
+                <div class="uc2-empty-note">No brands are assigned to this hub.</div>
+            }
+            @foreach (var name in Model.ActiveBrandNames) { <div class="uc2-brand-detail"><span class="uc2-brand-icon">B</span><strong>@name</strong><span class="uc2-status normal">Active</span></div> }
+            @foreach (var name in Model.InactiveBrandNames) { <div class="uc2-brand-detail"><span class="uc2-brand-icon muted">B</span><strong>@name</strong><span class="uc2-status inactive">Inactive</span></div> }
+        </section>
+    </div>
+    @if (hub.IsActive)
+    {
+        <section class="uc2-deactivate-panel">
+            <div><strong>Deactivate this hub</strong><p>It will be removed from new customer browsing. Existing orders, brand links and historical reports remain available.</p></div>
+            <form asp-action="Deactivate" method="post" onsubmit="return confirm('Deactivate this hub? Historical orders will be preserved.');">
+                @Html.AntiForgeryToken()<input type="hidden" name="id" value="@hub.HubId" />
+                <button class="btn-danger-outline" type="submit">Deactivate hub</button>
+            </form>
+        </section>
+    }
+</div>

@@ -1,0 +1,71 @@
+@model HubFormVm
+@{
+    var isEdit = Model.HubId > 0;
+    var actionName = isEdit ? "Edit" : "Create";
+}
+<div class="uc2-page">
+    <div class="page-heading">
+        <div><div class="eyebrow">ADMIN WORKSPACE · UC2</div><h1>@ViewData["Uc2FormTitle"]</h1><p>@ViewData["Uc2FormDescription"]</p></div>
+        <a asp-action="Index" class="btn-outline-soft">Back to hubs</a>
+    </div>
+    <form asp-action="@actionName" asp-route-id="@Model.HubId" method="post" class="uc2-form-grid">
+        @Html.AntiForgeryToken()
+        <input asp-for="HubId" type="hidden" />
+        <section class="panel-card uc2-form-card">
+            <h2>Kitchen details</h2>
+            <p class="uc2-form-intro">Use the location customers and operations staff will recognize.</p>
+            <div asp-validation-summary="All" class="validation-summary"></div>
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control custom-input" placeholder="e.g. District 1 Hub" />
+                <span asp-validation-for="Name" class="field-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="District" class="form-label"></label>
+                <input asp-for="District" class="form-control custom-input" placeholder="e.g. District 1" />
+                <span asp-validation-for="District" class="field-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Address" class="form-label"></label>
+                <input asp-for="Address" class="form-control custom-input" placeholder="Street address, district, Ho Chi Minh City" />
+                <span asp-validation-for="Address" class="field-error"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Capacity" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Capacity" type="number" min="1" step="1" class="form-control custom-input" />
+                    <span class="input-group-text uc2-input-addon">concurrent orders</span>
+                </div>
+                <span asp-validation-for="Capacity" class="field-error"></span>
+                <small class="form-help">Enter a positive whole number. The current load is derived automatically from Confirmed and Preparing orders (BR8).</small>
+            </div>
+            <div class="uc2-form-actions">
+                <a asp-action="Index" class="btn-outline-soft">Cancel</a>
+                <button type="submit" class="btn-primary-orange">@ViewData["Uc2SubmitText"]</button>
+            </div>
+        </section>
+        <section class="panel-card uc2-form-card">
+            <div class="uc2-section-head"><div><h2>Virtual brands</h2><p>Select active brands operated by this hub.</p></div><span class="uc2-counter">@Model.AvailableBrands.Count available</span></div>
+            @if (Model.AvailableBrands.Count == 0)
+            {
+                <div class="uc2-empty-note">There are no active brands yet. A System Admin must activate or create a brand first.</div>
+            }
+            else
+            {
+                <div class="uc2-brand-list">
+                    @foreach (var brand in Model.AvailableBrands)
+                    {
+                        <label class="uc2-brand-option">
+                            <input type="checkbox" name="SelectedBrandIds" value="@brand.BrandId" checked="@(Model.SelectedBrandIds.Contains(brand.BrandId))" />
+                            <span><strong>@brand.Name</strong><small>Active virtual brand</small></span>
+                        </label>
+                    }
+                </div>
+            }
+            <div class="uc2-info-note"><strong>Brand assignment</strong><span>UC1 menu browsing reads the existing HubBrands relation. Only active brands assigned here can be listed for new customer orders.</span></div>
+        </section>
+    </form>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

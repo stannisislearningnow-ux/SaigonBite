@@ -33,6 +33,8 @@ builder.Services.AddScoped<PaymentStrategyFactory>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<OrderWorkflowService>();
 builder.Services.AddScoped<RevenueReportService>();
+builder.Services.AddScoped<HubService>();
+builder.Services.AddScoped<HubUtilizationReportService>();
 builder.Services.AddScoped<DemoDataSeeder>();
 
 var app = builder.Build();

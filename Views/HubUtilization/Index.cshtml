@@ -1,0 +1,53 @@
+@model HubUtilizationVm
+@{
+    var report = Model.Report;
+    ViewData["Title"] = "Hub utilization · R2";
+}
+<div class="uc2-page">
+    <div class="page-heading">
+        <div><div class="eyebrow">ADMIN REPORT · R2</div><h1>Hub utilization</h1><p>Orders handled, average preparation time, live capacity and Quiet Kitchen discounts by hub.</p></div>
+        <a asp-controller="Hubs" asp-action="Index" class="btn-outline-soft">Manage hubs</a>
+    </div>
+    <form method="get" class="panel-card uc2-report-filter">
+        <div><label class="form-label" for="from">From date</label><input id="from" class="form-control custom-input" type="date" name="from" value="@report.From.ToString("yyyy-MM-dd")" /></div>
+        <div><label class="form-label" for="to">To date</label><input id="to" class="form-control custom-input" type="date" name="to" value="@report.To.ToString("yyyy-MM-dd")" /></div>
+        <button type="submit" class="btn-primary-orange">Apply filters</button>
+    </form>
+    <div class="uc2-kpi-grid">
+        <section class="uc2-kpi-card"><span>Orders handled</span><strong>@report.TotalOrdersHandled.ToString("N0")</strong><small>Reached Confirmed in selected range</small></section>
+        <section class="uc2-kpi-card"><span>Average preparation</span><strong>@(report.AveragePreparationMinutes.HasValue ? report.AveragePreparationMinutes.Value.ToString("N1") + " min" : "—")</strong><small>Confirmed to Ready</small></section>
+        <section class="uc2-kpi-card"><span>Quiet Kitchen discounts</span><strong>@report.TotalQuietKitchenDiscounts.ToString("N0")</strong><small>Orders with a discount greater than zero</small></section>
+        <section class="uc2-kpi-card"><span>Hubs in report</span><strong>@report.Hubs.Count</strong><small>Active and inactive records retained</small></section>
+    </div>
+    <section class="panel-card uc2-table-card">
+        <div class="uc2-section-head"><div><h2>Hub utilization detail</h2><p>@report.From.ToString("dd MMM yyyy") — @report.To.ToString("dd MMM yyyy") · Vietnam local time (UTC+7)</p></div><span class="uc2-counter">Live load</span></div>
+        @if (report.Hubs.Count == 0)
+        {
+            <div class="empty-state">No hubs are available for this report.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle uc2-table uc2-report-table">
+                    <thead><tr><th>Hub</th><th>Orders handled</th><th>Avg. preparation</th><th>Current load</th><th>Quiet discounts</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach (var hub in report.Hubs)
+                    {
+                        var width = Math.Clamp(hub.CurrentLoadPercent, 0m, 100m);
+                        var loadClass = !hub.IsActive ? "inactive" : hub.CurrentLoadPercent >= 90m ? "blocked" : hub.CurrentLoadPercent >= 70m ? "busy" : "normal";
+                        <tr>
+                            <td><a asp-controller="Hubs" asp-action="Details" asp-route-id="@hub.HubId" class="uc2-hub-name">@hub.HubName</a><small class="d-block text-muted">@hub.District</small></td>
+                            <td><strong>@hub.OrdersHandled.ToString("N0")</strong></td>
+                            <td>@(hub.AveragePreparationMinutes.HasValue ? hub.AveragePreparationMinutes.Value.ToString("N1") + " min" : "—")</td>
+                            <td class="uc2-load-cell"><div class="uc2-progress"><span class="@loadClass" style="width:@(width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></span></div><small>@hub.CurrentActiveOrders / @hub.Capacity · @hub.CurrentLoadPercent.ToString("N1")%</small></td>
+                            <td><strong>@hub.QuietKitchenDiscountCount.ToString("N0")</strong></td>
+                            <td><span class="uc2-status @loadClass">@(hub.IsActive ? (hub.CurrentLoadPercent >= 90m ? "Capacity blocked" : "Active") : "Inactive")</span></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <div class="uc2-table-note">Orders handled = distinct orders with a Confirmed history event in this date range. Average preparation = first Ready event after Confirmed. Current load is live, not date-filtered.</div>
+    </section>
+</div>

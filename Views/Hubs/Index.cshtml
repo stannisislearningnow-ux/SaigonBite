@@ -1,0 +1,92 @@
+@model HubIndexVm
+@{
+    ViewData["Title"] = "Hub management";
+    var hubs = Model.Hubs;
+}
+<div class="uc2-page">
+    <div class="page-heading">
+        <div>
+            <div class="eyebrow">ADMIN WORKSPACE · UC2</div>
+            <h1>Hub management</h1>
+            <p>Create, edit and deactivate kitchens. Current load is calculated from Confirmed and Preparing orders.</p>
+        </div>
+        <a asp-action="Create" class="btn-primary-orange uc2-create-link">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            Create hub
+        </a>
+    </div>
+
+    <div class="uc2-kpi-grid">
+        <section class="uc2-kpi-card">
+            <span>Active hubs</span>
+            <strong>@Model.ActiveHubCount</strong>
+            <small>In the kitchen network</small>
+        </section>
+        <section class="uc2-kpi-card">
+            <span>Orders in kitchens</span>
+            <strong>@Model.ActiveOrderCount</strong>
+            <small>Confirmed + Preparing</small>
+        </section>
+        <section class="uc2-kpi-card">
+            <span>Capacity blocked</span>
+            <strong>@Model.CapacityBlockedCount</strong>
+            <small>At or above 90% load</small>
+        </section>
+        <section class="uc2-kpi-card">
+            <span>Average hub load</span>
+            <strong>@Model.AverageLoadPercent.ToString("N1")%</strong>
+            <small>Across active hubs</small>
+        </section>
+    </div>
+
+    <section class="panel-card uc2-table-card">
+        <div class="uc2-section-head">
+            <div><h2>All hubs</h2><p>Load updates automatically when orders change status or capacity is edited.</p></div>
+            <a asp-controller="HubUtilization" asp-action="Index" class="btn-outline-soft">View R2 report</a>
+        </div>
+        @if (hubs.Count == 0)
+        {
+            <div class="empty-state"><h2>No hubs yet</h2><p>Create the first cloud kitchen to start managing capacity.</p><a asp-action="Create" class="btn-primary-orange">Create hub</a></div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle uc2-table">
+                    <thead><tr><th>Hub name</th><th>Location</th><th>Capacity</th><th>Current load</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    @foreach (var hub in hubs)
+                    {
+                        var width = Math.Clamp(hub.CurrentLoadPercent, 0m, 100m);
+                        var loadClass = !hub.IsActive ? "inactive" : hub.CurrentLoadPercent >= 90m ? "blocked" : hub.CurrentLoadPercent >= 70m ? "busy" : "normal";
+                        <tr>
+                            <td><a class="uc2-hub-name" asp-action="Details" asp-route-id="@hub.HubId">@hub.Name</a><small class="d-block text-muted">#HUB-@hub.HubId.ToString("000")</small></td>
+                            <td><strong>@hub.District</strong><small class="d-block text-muted uc2-address">@hub.Address</small></td>
+                            <td>@hub.Capacity <span class="text-muted">orders</span></td>
+                            <td class="uc2-load-cell">
+                                <div class="uc2-progress"><span class="@loadClass" style="width:@(width.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></span></div>
+                                <small>@hub.ActiveOrderCount / @hub.Capacity · @hub.CurrentLoadPercent.ToString("N1")%</small>
+                            </td>
+                            <td><span class="uc2-status @loadClass">@(hub.IsActive ? hub.StatusLabel : "Inactive")</span></td>
+                            <td class="text-end">
+                                <div class="uc2-action-group">
+                                    <a asp-action="Details" asp-route-id="@hub.HubId" class="btn-outline-soft btn-sm">View</a>
+                                    @if (hub.IsActive)
+                                    {
+                                        <a asp-action="Edit" asp-route-id="@hub.HubId" class="btn-outline-soft btn-sm">Edit</a>
+                                        <form asp-action="Deactivate" method="post" onsubmit="return confirm('Deactivate this hub? Historical orders will be retained.');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@hub.HubId" />
+                                            <button type="submit" class="uc2-link-danger">Deactivate</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+            <div class="uc2-table-note">Load = (orders in Confirmed or Preparing) ÷ kitchen capacity. A hub at 90% or above cannot accept new orders (BR8).</div>
+        }
+    </section>
+</div>
