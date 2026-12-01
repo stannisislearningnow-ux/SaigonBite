@@ -1,0 +1,9 @@
+@model VoucherFormVm
+<div asp-validation-summary="All" class="validation-summary"></div>
+<div class="mb-3"><label asp-for="Code" class="form-label"></label><input asp-for="Code" class="form-control custom-input" maxlength="40" placeholder="e.g. WELCOME10"/><span asp-validation-for="Code" class="field-error"></span></div>
+<div class="mb-3"><label asp-for="Type" class="form-label"></label><select asp-for="Type" class="form-select custom-input"><option value="PERCENT">PERCENT</option><option value="FIXED">FIXED</option></select><span asp-validation-for="Type" class="field-error"></span></div>
+<div class="mb-3"><label asp-for="Value" class="form-label"></label><input asp-for="Value" type="number" min="0" step="0.01" class="form-control custom-input"/><span asp-validation-for="Value" class="field-error"></span><small class="form-help">For PERCENT, enter 0–100. For FIXED, enter the VND amount.</small></div>
+<div class="mb-3"><label asp-for="MaxDiscount" class="form-label"></label><input asp-for="MaxDiscount" type="number" min="0" step="1000" class="form-control custom-input"/><span asp-validation-for="MaxDiscount" class="field-error"></span></div>
+<div class="mb-3"><label asp-for="MinSubtotal" class="form-label"></label><input asp-for="MinSubtotal" type="number" min="0" step="1000" class="form-control custom-input"/><span asp-validation-for="MinSubtotal" class="field-error"></span></div>
+<div class="mb-3"><label asp-for="ValidFromLocal" class="form-label"></label><input asp-for="ValidFromLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control custom-input"/><span asp-validation-for="ValidFromLocal" class="field-error"></span></div>
+<div class="mb-3"><label asp-for="ValidToLocal" class="form-label"></label><input asp-for="ValidToLocal" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" class="form-control custom-input"/><span asp-validation-for="ValidToLocal" class="field-error"></span></div>
