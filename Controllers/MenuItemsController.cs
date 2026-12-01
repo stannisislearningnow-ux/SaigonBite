@@ -77,4 +77,16 @@ public sealed class MenuItemsController : Controller
     }
     private static MenuItemCommand ToCommand(MenuItemFormVm model)
         => new(model.BrandId, model.Name, model.Category, model.Description, model.Price, model.IsAvailable);
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeletePermanently(int id, CancellationToken ct)
+    {
+        try
+        {
+            await _catalog.DeleteMenuItemPermanentlyAsync(id, ct);
+            TempData["Success"] = "Menu item permanently deleted.";
+        }
+        catch (DomainException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Index));
+    }
 }

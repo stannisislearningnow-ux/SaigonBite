@@ -1,8 +1,51 @@
 @model BrandIndexVm
 @{ ViewData["Title"] = "Brand management"; }
 <div class="uc2-page admin-page">
-    <div class="page-heading"><div><div class="eyebrow">ADMIN WORKSPACE · FR15</div><h1>Brand management</h1><p>Create and maintain virtual brands. Deactivation preserves historical menu and order references.</p></div><a asp-action="Create" class="btn-primary-orange">+ Create brand</a></div>
-    <section class="panel-card uc2-table-card"><div class="table-responsive"><table class="table align-middle uc2-table"><thead><tr><th>Brand</th><th>Description</th><th>Menu items</th><th>Hub links</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>
-    @foreach (var b in Model.Brands) { <tr><td><strong>@b.Name</strong><small class="d-block text-muted">#BR-@b.BrandId.ToString("000")</small></td><td>@(b.Description ?? "—")</td><td>@b.MenuItemCount</td><td>@b.HubCount</td><td><span class="uc2-status @(b.IsActive ? "normal" : "inactive")">@(b.IsActive ? "Active" : "Inactive")</span></td><td class="text-end"><div class="uc2-action-group"><a asp-action="Edit" asp-route-id="@b.BrandId" class="btn-outline-soft btn-sm">Edit</a><form asp-action="SetActive" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@b.BrandId"/><input type="hidden" name="active" value="@(!b.IsActive)"/><button class="uc2-link-danger" type="submit">@(b.IsActive ? "Deactivate" : "Reactivate")</button></form></div></td></tr> }
-    </tbody></table></div><div class="uc2-table-note">Inactive brands are excluded from customer browsing. Existing HubBrands and order snapshots are retained.</div></section>
+    <div class="page-heading">
+        <div><div class="eyebrow">ADMIN WORKSPACE Â· FR15</div><h1>Brand management</h1><p>Create and maintain virtual brands. Referenced records are retained for order history.</p></div>
+        <a asp-action="Create" class="btn-primary-orange">+ Create brand</a>
+    </div>
+    <section class="panel-card uc2-table-card">
+        <div class="table-responsive">
+            <table class="table align-middle uc2-table">
+                <thead><tr><th>Brand</th><th>Description</th><th>Menu items</th><th>Hub links</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var b in Model.Brands)
+                {
+                    <tr>
+                        <td><strong>@b.Name</strong><small class="d-block text-muted">#BR-@b.BrandId.ToString("000")</small></td>
+                        <td>@(b.Description ?? "â€”")</td>
+                        <td>@b.MenuItemCount</td>
+                        <td>@b.HubCount</td>
+                        <td><span class="uc2-status @(b.IsActive ? "normal" : "inactive")">@(b.IsActive ? "Active" : "Inactive")</span></td>
+                        <td class="text-end">
+                            <div class="uc2-action-group">
+                                <a asp-action="Edit" asp-route-id="@b.BrandId" class="btn-outline-soft btn-sm">Edit</a>
+                                <form asp-action="SetActive" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@b.BrandId" />
+                                    <input type="hidden" name="active" value="@(!b.IsActive)" />
+                                    <button class="uc2-link-danger" type="submit">@(b.IsActive ? "Deactivate" : "Reactivate")</button>
+                                </form>
+                                @if (!b.IsActive && b.MenuItemCount == 0)
+                                {
+                                    <form asp-action="DeletePermanently" method="post" onsubmit="return confirm('Permanently delete this brand? Any unused hub assignments for it will also be removed. This cannot be undone.');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@b.BrandId" />
+                                        <button class="uc2-link-danger" type="submit">Delete permanently</button>
+                                    </form>
+                                }
+                                else if (!b.IsActive)
+                                {
+                                    <small class="text-muted" title="Remove unreferenced menu items first. Menu items used by order history must remain.">In use Â· @b.MenuItemCount menu item(s)</small>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="uc2-table-note">Only inactive brands with no remaining menu items can be permanently deleted. Existing order history is never deleted.</div>
+    </section>
 </div>

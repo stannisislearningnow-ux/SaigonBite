@@ -57,4 +57,16 @@ public sealed class BrandsController : Controller
         catch (DomainException ex) { TempData["Error"] = ex.Message; }
         return RedirectToAction(nameof(Index));
     }
+
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeletePermanently(int id, CancellationToken ct)
+    {
+        try
+        {
+            await _catalog.DeleteBrandPermanentlyAsync(id, ct);
+            TempData["Success"] = "Brand permanently deleted. Its unused hub assignments were removed.";
+        }
+        catch (DomainException ex) { TempData["Error"] = ex.Message; }
+        return RedirectToAction(nameof(Index));
+    }
 }
