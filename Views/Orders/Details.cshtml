@@ -1,0 +1,86 @@
+@model OrderDetailsVm
+@{
+    ViewData["Title"] = "Order tracking";
+    var states = new[] { "Placed", "Confirmed", "Preparing", "Ready", "Out for Delivery", "Delivered" };
+    var currentIndex = Array.IndexOf(states, Model.Status);
+    var cancelled = Model.Status == "Cancelled";
+    var failed = Model.Status == "Failed";
+}
+<div class="page-heading">
+    <div><div class="eyebrow">ORDER TRACKING · @Model.OrderNumber</div><h1>Your order is @Model.Status.ToLowerInvariant()</h1><p>Follow the order from kitchen preparation to your delivery address.</p></div>
+    <span class="status-pill status-@Model.Status.Replace(" ","").ToLowerInvariant()">@Model.Status</span>
+</div>
+<div class="panel-card tracking-panel">
+    <div class="tracking-header"><strong>Order progress</strong><span>@Model.PlacedAt.ToString("dd MMM yyyy · HH:mm")</span></div>
+    @if (!cancelled && !failed)
+    {
+        <div class="progress-track">
+            @for (var i=0; i<states.Length; i++)
+            {
+                var done = i <= currentIndex;
+                <div class="progress-step">
+                    <span class="progress-dot @(done ? "done" : "")">@(done ? "✓" : "")</span>
+                    <strong>@states[i]</strong>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="terminal-state"><strong>@Model.Status</strong><span>@(cancelled ? "This order has been cancelled." : "The delivery attempt was unsuccessful.")</span></div>
+    }
+</div>
+
+<div class="tracking-grid">
+    <section class="panel-card">
+        <div class="panel-title"><div><h2>Order summary</h2><p>@Model.HubName</p></div><span class="soft-tag">@Model.Lines.Count item line(s)</span></div>
+        @foreach (var line in Model.Lines)
+        {
+            <div class="checkout-line">
+                <span class="line-thumb">@line.Emoji</span>
+                <span class="line-main"><strong>@line.Name</strong><small>Qty @line.Quantity · @line.UnitPrice.ToString("#,##0") ₫ each</small></span>
+                <strong>@line.LineTotal.ToString("#,##0") ₫</strong>
+            </div>
+        }
+        <hr class="soft-rule" />
+        <div class="price-row"><span>Subtotal</span><strong>@Model.Subtotal.ToString("#,##0") ₫</strong></div>
+        <div class="price-row discount"><span>Quiet Kitchen</span><strong>- @Model.QuietKitchenDiscount.ToString("#,##0") ₫</strong></div>
+        <div class="price-row discount"><span>Voucher</span><strong>- @Model.VoucherDiscount.ToString("#,##0") ₫</strong></div>
+        <div class="price-row"><span>Delivery + surcharges</span><strong>@((Model.DeliveryFee + Model.RushSurcharge + Model.RainSurcharge).ToString("#,##0")) ₫</strong></div>
+        <div class="price-total"><span>Total</span><strong>@Model.RoundedTotal.ToString("#,##0") ₫</strong></div>
+        <p class="small-muted mt-3">Payment: @Model.PaymentMethod · @Model.DistanceKm.ToString("0.00") km from hub</p>
+        @if (Model.CanEditOrCancel)
+        {
+            <div class="action-row">
+                <a asp-action="Edit" asp-route-id="@Model.OrderId" class="btn-outline-soft">Edit items</a>
+                <form asp-action="Cancel" asp-route-id="@Model.OrderId" method="post" onsubmit="return confirm('Cancel this order?');">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-danger-soft">Cancel order</button>
+                </form>
+            </div>
+        }
+        else if (Model.CanCancel)
+        {
+            <form asp-action="Cancel" asp-route-id="@Model.OrderId" method="post" class="mt-3" onsubmit="return confirm('Cancel this order?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-danger-soft">Cancel order</button>
+            </form>
+        }
+    </section>
+
+    <aside class="panel-card">
+        <div class="panel-title"><div><h2>Delivery details</h2><p>Destination and status history</p></div></div>
+        <div class="address-box"><span class="address-pin">⌖</span><div><strong>Deliver to</strong><p>@Model.DeliveryAddress</p></div></div>
+        <div class="history-list">
+            @foreach (var item in Model.History)
+            {
+                <div class="history-item">
+                    <span class="history-node"></span>
+                    <div><strong>@item.ToStatus</strong><small>@item.ChangedAt.ToString("dd MMM · HH:mm") · @item.ActorName</small>
+                    @if (!string.IsNullOrWhiteSpace(item.Reason)) { <small>@item.Reason</small> }</div>
+                </div>
+            }
+        </div>
+        <div class="support-box"><strong>Need help?</strong><p>For order questions, contact the support centre and include your order reference.</p><a href="#" onclick="return false" class="btn-dark-wide">Contact support</a></div>
+    </aside>
+</div>
