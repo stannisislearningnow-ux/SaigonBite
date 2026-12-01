@@ -1,0 +1,4 @@
+@model AdminUserFormVm
+@{ ViewData["Title"] = "Create user"; }
+<div class="uc2-page admin-page"><div class="page-heading"><div><div class="eyebrow">USER MANAGEMENT</div><h1>Create account</h1><p>Create operational accounts. Customer accounts continue through customer registration and verification.</p></div><a asp-action="Index" class="btn-outline-soft">Back to users</a></div><section class="panel-card admin-form-card"><form asp-action="Create" method="post">@Html.AntiForgeryToken()<partial name="_Form" model="Model"/><div class="uc2-form-actions"><a asp-action="Index" class="btn-outline-soft">Cancel</a><button class="btn-primary-orange" type="submit">Create account</button></div></form></section></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
