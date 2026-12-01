@@ -1,0 +1,106 @@
+@model CheckoutVm
+@{
+    ViewData["Title"] = "Checkout";
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="alert alert-warning py-2 small" role="alert">@errorMessage</div>
+}
+<div class="page-heading">
+    <div><div class="eyebrow">YOUR ORDER · @Model.HubName</div><h1>Checkout</h1><p>Review your order, confirm delivery details and choose a payment method.</p></div>
+    <a asp-controller="Browse" asp-action="Index" asp-route-hubId="@Model.HubId" class="btn-outline-soft">← Back to menu</a>
+</div>
+<div class="checkout-grid">
+    <section class="panel-card">
+        <div class="panel-title"><div><span class="step-number">1</span><h2>Your order</h2></div><a asp-controller="Browse" asp-action="Index" asp-route-hubId="@Model.HubId">Edit items</a></div>
+        @foreach (var line in Model.Lines)
+        {
+            <div class="checkout-line">
+                <span class="line-thumb">@line.Emoji</span>
+                <span class="line-main"><strong>@line.Name</strong><small>@line.Quantity item(s)</small></span>
+                <strong>@line.LineTotal.ToString("#,##0") ₫</strong>
+            </div>
+        }
+        <hr class="soft-rule" />
+        <div class="panel-title"><div><span class="step-number">2</span><h2>Delivery details</h2></div></div>
+        <form asp-action="Place" method="post" id="checkoutForm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="HubId" />
+            <div asp-validation-summary="All" class="validation-summary"></div>
+            <label asp-for="DeliveryAddress" class="form-label">Delivery address</label>
+            <input asp-for="DeliveryAddress" class="form-control custom-input" placeholder="12 Nguyen Hue, District 1, Ho Chi Minh City" />
+            <span asp-validation-for="DeliveryAddress" class="field-error"></span>
+
+            <div class="form-grid-two">
+                <div>
+                    <label asp-for="DistanceKm" class="form-label">Distance from hub (km)</label>
+                    <input asp-for="DistanceKm" class="form-control custom-input" type="number" min="0" max="8" step="0.01" />
+                    <span asp-validation-for="DistanceKm" class="field-error"></span>
+                </div>
+                <div>
+                    <label asp-for="VoucherCode" class="form-label">Voucher code (optional)</label>
+                    <input asp-for="VoucherCode" class="form-control custom-input" placeholder="e.g. SAIGON10" />
+                </div>
+            </div>
+            <label asp-for="DeliveryNote" class="form-label mt-3">Delivery note</label>
+            <input asp-for="DeliveryNote" class="form-control custom-input" placeholder="Hotel name, room number or delivery instructions" />
+            <div class="customer-type-box">
+                <span>Customer type</span>
+                <strong>@Model.CustomerType</strong>
+                <small>Payment options are filtered for your account type (BR13).</small>
+            </div>
+            <div class="payment-section">
+                <div class="panel-title"><div><span class="step-number">3</span><h2>Payment method</h2></div></div>
+                @foreach (var method in Model.AvailablePaymentMethods)
+                {
+                    <label class="payment-option">
+                        <input type="radio" asp-for="PaymentMethod" value="@method" />
+                        <span class="payment-icon">@(method=="Cash on Delivery" ? "💵" : method=="MoMo" ? "M" : method=="VNPay" ? "V" : method=="Apple Pay" ? "" : "P")</span>
+                        <span><strong>@method</strong><small>@(method=="Cash on Delivery" ? "Pay the shipper when your order arrives" : "Simulated online authorization · Tier 2")</small></span>
+                    </label>
+                }
+            </div>
+            @if (Model.AllowPaymentFailureSimulation)
+            {
+                <div class="payment-failure-demo">
+                    <label class="payment-failure-toggle">
+                        <input asp-for="SimulatePaymentFailure" type="checkbox" />
+                        <span><strong>Demonstrate an online payment failure</strong><small>Development mode only. The selected online method will be declined once; no order will be created.</small></span>
+                    </label>
+                    <div class="form-help">To retry successfully, untick this option (or choose another online method) and submit again. The basket and checkout details are preserved.</div>
+                </div>
+            }
+            <div class="checkout-actions">
+                <button type="submit" formaction="@Url.Action("Preview","Orders")" formmethod="post" class="btn-outline-soft">Update price preview</button>
+                <button type="submit" class="btn-primary-orange">@(Model.ErrorMessage is null ? "Place order" : "Retry payment") · @(Model.Quote?.RoundedTotal.ToString("#,##0") ?? "—") ₫</button>
+            </div>
+        </form>
+    </section>
+
+    <aside class="panel-card price-card">
+        <div class="price-card-heading"><h2>Price breakdown</h2><span>VND</span></div>
+        <div class="price-row"><span>Item subtotal</span><strong>@((Model.Quote?.Subtotal ?? Model.Lines.Sum(x=>x.LineTotal)).ToString("#,##0")) ₫</strong></div>
+        <div class="price-row discount"><span>Quiet Kitchen discount</span><strong>- @((Model.Quote?.QuietKitchenDiscount ?? 0).ToString("#,##0")) ₫</strong></div>
+        <div class="price-row discount"><span>Voucher discount</span><strong>- @((Model.Quote?.VoucherDiscount ?? 0).ToString("#,##0")) ₫</strong></div>
+        <div class="price-row"><span>Delivery fee</span><strong>@((Model.Quote?.DeliveryFee ?? 0).ToString("#,##0")) ₫</strong></div>
+        <div class="price-row"><span>Rush-hour surcharge</span><strong>@((Model.Quote?.RushSurcharge ?? 0).ToString("#,##0")) ₫</strong></div>
+        <div class="price-row"><span>Heavy-rain surcharge</span><strong>@((Model.Quote?.RainSurcharge ?? 0).ToString("#,##0")) ₫</strong></div>
+        @if (Model.Quote?.FreeDelivery == true) { <div class="free-delivery-note">Free delivery applied · BR6</div> }
+        @if (Model.Quote?.QuietKitchenApplied == true) { <div class="free-delivery-note">Quiet Kitchen discount applied · BR7</div> }
+        <hr class="soft-rule" />
+        <div class="price-total"><span>Total</span><strong>@(Model.Quote?.RoundedTotal.ToString("#,##0") ?? "—") ₫</strong></div>
+        <small class="rounding-note">Rounded once to the nearest VND 1,000 (half up) · BR10–BR11.</small>
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="price-warning" role="alert">@Model.ErrorMessage</div>
+        }
+        @if (Model.Quote?.RoundedTotal > 1_000_000m)
+        {
+            <div class="price-warning">COD is not available above VND 1,000,000 (BR14).</div>
+        }
+        <div class="secure-note">🔒 Your order is saved only after validation and simulated payment authorization succeed.</div>
+    </aside>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

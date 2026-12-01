@@ -1,0 +1,172 @@
+@model BrowseVm
+@{
+    ViewData["Title"] = "Browse hubs";
+    var selectedHub = Model.Hubs.FirstOrDefault(x => x.HubId == Model.SelectedHubId);
+    var categories = new[] { "All dishes", "Noodles", "Rice", "Banh mi", "Drinks" };
+}
+@if (TempData["Success"] is string successMessage)
+{
+    <div class="alert alert-success py-2 small" role="status">@successMessage</div>
+}
+@if (TempData["Error"] is string errorMessage)
+{
+    <div class="alert alert-warning py-2 small" role="alert">@errorMessage</div>
+}
+<div class="page-heading">
+    <div>
+        <div class="eyebrow">DISCOVER SAIGONBITE</div>
+        <h1>Discover hubs</h1>
+        <p>Fresh meals from kitchens near you. Pick a hub and build your order.</p>
+    </div>
+    <a asp-controller="Orders" asp-action="Index" class="btn-outline-soft">My orders <span>↗</span></a>
+</div>
+
+@if (!User.Identity!.IsAuthenticated)
+{
+    <div class="guest-banner">
+        <div><strong>Welcome to SaigonBite</strong><span>Sign in to add dishes, checkout and track your delivery.</span></div>
+        <a asp-controller="Account" asp-action="Login" class="btn-primary-orange">Sign in</a>
+    </div>
+}
+else
+{
+    <div class="welcome-strip">
+        <div><strong>Good evening, @User.Identity.Name</strong><span>Find fresh meals from hubs near your delivery address.</span></div>
+        <span class="delivery-tag">⌖ Delivery to District 1</span>
+    </div>
+}
+<form method="get" asp-action="Index" class="search-panel">
+    <span class="search-icon">⌕</span>
+    <input type="search" name="search" value="@Model.Search" placeholder="Search dishes or brands..." />
+    <input type="hidden" name="hubId" value="@Model.SelectedHubId" />
+    <button class="btn-search" type="submit">Search</button>
+</form>
+
+<div class="section-heading">
+    <div><h2>Recommended hubs</h2><p>Choose one kitchen for your entire order.</p></div>
+    <span class="tiny-link">View all hubs</span>
+</div>
+<div class="hub-grid">
+    @foreach (var hub in Model.Hubs)
+    {
+        <a asp-action="Index" asp-route-hubId="@hub.HubId" class="hub-card @(hub.HubId==Model.SelectedHubId ? "selected":"")">
+            <div class="hub-card-top">
+                <span class="hub-symbol">🍲</span>
+                <span class="hub-distance">@hub.DistanceKmDisplay km away</span>
+            </div>
+            <strong>@hub.Name</strong>
+            <span class="hub-location">@hub.District · Ho Chi Minh City</span>
+            <div class="hub-meta">
+                <span class="load-pill @(hub.AcceptingOrders ? "load-ok":"load-busy")">@hub.LoadPercent.ToString("0")% load</span>
+                @if (hub.QuietKitchen) { <span class="quiet-pill">Quiet Kitchen</span> }
+                else if (!hub.AcceptingOrders) { <span class="busy-pill">Near capacity</span> }
+                else { <span class="popular-pill">Popular now</span> }
+            </div>
+            <span class="hub-brands">Pho Express · Banh Mi Corner</span>
+        </a>
+    }
+</div>
+
+<div class="section-heading menu-heading">
+    <div><h2>Browse @selectedHub?.Name</h2><p>Available dishes from brands operated by this hub.</p></div>
+    @if (selectedHub?.QuietKitchen == true) { <span class="quiet-promo">Hub load under 30% · 10% food discount</span> }
+</div>
+
+<div class="category-row">
+    @foreach (var category in categories)
+    {
+        <a asp-action="Index" asp-route-hubId="@Model.SelectedHubId" asp-route-category="@category"
+           class="category-chip @(string.IsNullOrEmpty(Model.Category) && category=="All dishes" || Model.Category==category ? "active":"")">
+            @category
+        </a>
+    }
+</div>
+
+<div class="menu-grid">
+    @foreach (var item in Model.MenuItems)
+    {
+        <article class="menu-card">
+            <div class="dish-art"><span>@item.Emoji</span><small>@item.BrandName</small></div>
+            <div class="dish-content">
+                <div class="dish-category">@item.Category</div>
+                <h3>@item.Name</h3>
+                <p>@item.Description</p>
+                <div class="dish-footer">
+                    <strong>@item.Price.ToString("#,##0") ₫</strong>
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <form asp-action="Add" method="post" class="add-form">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="hubId" value="@Model.SelectedHubId" />
+                            <input type="hidden" name="menuItemId" value="@item.MenuItemId" />
+                            <input type="hidden" name="quantity" value="1" />
+                            <button type="submit" class="btn-add">+ Add</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a asp-controller="Account" asp-action="Login" class="btn-add">+ Add</a>
+                    }
+                </div>
+            </div>
+        </article>
+    }
+    @if (Model.MenuItems.Count == 0)
+    {
+        <div class="empty-state">No available items found for this hub and filter.</div>
+    }
+</div>
+
+@if (User.Identity.IsAuthenticated && Model.BasketLines.Count > 0)
+{
+    <section class="basket-editor panel-card mt-3" aria-labelledby="basketHeading">
+        <div class="basket-editor-heading">
+            <div>
+                <div class="eyebrow">YOUR CURRENT BASKET</div>
+                <h2 id="basketHeading">Review selected items</h2>
+                <p>Change a quantity or remove an individual item before checkout.</p>
+            </div>
+            <span class="basket-count-pill">@Model.BasketCount item(s)</span>
+        </div>
+        @foreach (var line in Model.BasketLines)
+        {
+            <div class="basket-editor-line">
+                <span class="line-thumb">@line.Emoji</span>
+                <div class="line-main">
+                    <strong>@line.Name</strong>
+                    <small>@line.BrandName · @line.UnitPrice.ToString("#,##0") ₫ each</small>
+                </div>
+                <strong class="basket-line-total">@line.LineTotal.ToString("#,##0") ₫</strong>
+                <form asp-controller="Browse" asp-action="UpdateQuantity" method="post" class="basket-quantity-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="menuItemId" value="@line.MenuItemId" />
+                    <label class="visually-hidden" for="quantity-@line.MenuItemId">Quantity for @line.Name</label>
+                    <input id="quantity-@line.MenuItemId" class="form-control form-control-sm" type="number" name="quantity" value="@line.Quantity" min="1" max="20" required />
+                    <button type="submit" class="btn-outline-soft btn-basket-update">Update</button>
+                </form>
+                <form asp-controller="Browse" asp-action="Remove" method="post" class="basket-remove-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="menuItemId" value="@line.MenuItemId" />
+                    <button type="submit" class="btn-basket-remove" aria-label="Remove @line.Name">Remove</button>
+                </form>
+            </div>
+        }
+        <div class="basket-editor-footer">
+            <span>Basket subtotal <strong>@Model.BasketSubtotal.ToString("#,##0") ₫</strong></span>
+            <div class="basket-actions">
+                <form asp-controller="Browse" asp-action="Clear" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn-outline-soft">Clear basket</button>
+                </form>
+                <a asp-controller="Orders" asp-action="Checkout" class="btn-primary-orange">Continue to checkout <span>→</span></a>
+            </div>
+        </div>
+    </section>
+}
+else
+{
+    <div class="basket-bar">
+        <span><strong>0 item(s)</strong><small>One hub per order</small></span>
+        <span class="basket-hint">Add dishes to start an order</span>
+    </div>
+}

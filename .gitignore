@@ -1,0 +1,18 @@
+## Visual Studio
+.vs/
+**/bin/
+**/obj/
+*.user
+*.suo
+*.cache
+*.sln.docstates
+
+## Local-only configuration
+appsettings.Development.json
+*.local.json
+
+## IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

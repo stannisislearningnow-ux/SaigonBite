@@ -1,0 +1,55 @@
+@model RegisterVm
+@{
+    ViewData["Title"] = "Create account";
+}
+<div class="login-wrap">
+    <div class="login-card register-card">
+        <div class="brand-lockup login-brand"><span class="brand-mark">S</span><span><strong>saigonbite</strong><small>CLOUD KITCHEN NETWORK</small></span></div>
+        <div class="eyebrow">CREATE YOUR ACCOUNT</div>
+        <h1>Join SaigonBite</h1>
+        <p>Choose your customer type so we can show the right verification and payment options.</p>
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="All" class="validation-summary"></div>
+            <label asp-for="AccountType" class="form-label">Customer type</label>
+            <select asp-for="AccountType" class="form-select custom-input" id="accountType">
+                <option value="LocalCustomer">Local Customer</option>
+                <option value="ForeignTourist">Foreign Tourist</option>
+            </select>
+            <label asp-for="DisplayName" class="form-label mt-3">Full name</label>
+            <input asp-for="DisplayName" class="form-control custom-input" />
+            <label asp-for="Email" class="form-label mt-3">Email @(Model.AccountType=="ForeignTourist" ? "(required)" : "(optional)")</label>
+            <input asp-for="Email" class="form-control custom-input" type="email" />
+            <div id="localFields">
+                <label asp-for="PhoneNumber" class="form-label mt-3">Vietnamese mobile number</label>
+                <input asp-for="PhoneNumber" class="form-control custom-input" placeholder="0912345678" />
+                <small class="form-help">10 digits, starting with 03, 05, 07, 08 or 09.</small>
+            </div>
+            <div id="touristFields">
+                <label asp-for="PassportNumber" class="form-label mt-3">Passport number</label>
+                <input asp-for="PassportNumber" class="form-control custom-input" />
+                <label asp-for="Nationality" class="form-label mt-3">Nationality</label>
+                <input asp-for="Nationality" class="form-control custom-input" />
+            </div>
+            <label asp-for="Password" class="form-label mt-3">Password</label>
+            <input asp-for="Password" class="form-control custom-input" />
+            <label asp-for="ConfirmPassword" class="form-label mt-3">Confirm password</label>
+            <input asp-for="ConfirmPassword" class="form-control custom-input" />
+            <button class="btn-primary-orange w-100 mt-4" type="submit">Continue to verification</button>
+        </form>
+        <p class="register-link"><a asp-action="Login">Already have an account? Sign in</a></p>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const typeSelect = document.getElementById("accountType");
+        function toggleCustomerFields() {
+            const local = typeSelect.value === "LocalCustomer";
+            document.getElementById("localFields").hidden = !local;
+            document.getElementById("touristFields").hidden = local;
+        }
+        typeSelect.addEventListener("change", toggleCustomerFields);
+        toggleCustomerFields();
+    </script>
+}

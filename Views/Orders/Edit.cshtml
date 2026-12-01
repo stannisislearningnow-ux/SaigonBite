@@ -1,0 +1,27 @@
+@model EditOrderVm
+@{
+    ViewData["Title"] = "Edit order";
+}
+<div class="page-heading">
+    <div><div class="eyebrow">ORDER EDIT · @Model.OrderNumber</div><h1>Edit your items</h1><p>Only Placed orders can be edited. The original placement time and pricing conditions are reused (BR17).</p></div>
+    <a asp-action="Details" asp-route-id="@Model.OrderId" class="btn-outline-soft">← Back to order</a>
+</div>
+<form asp-action="Edit" asp-route-id="@Model.OrderId" method="post" class="panel-card edit-card">
+    @Html.AntiForgeryToken()
+    <h2>Available items from this hub</h2>
+    <p class="small-muted">Set a quantity from 0 to 20. Items with quantity 0 are removed from the order.</p>
+    @for (var i=0; i<Model.AvailableItems.Count; i++)
+    {
+        var item = Model.AvailableItems[i];
+        var existing = Model.CurrentLines.FirstOrDefault(x => x.MenuItemId == item.MenuItemId);
+        <div class="edit-line">
+            <div><strong>@item.Name</strong><small>@item.Category · @item.Price.ToString("#,##0") ₫</small></div>
+            <input type="hidden" name="lines[@i].MenuItemId" value="@item.MenuItemId" />
+            <input class="form-control quantity-input" type="number" min="0" max="20" name="lines[@i].Quantity" value="@(existing?.Quantity ?? 0)" />
+        </div>
+    }
+    <div class="action-row mt-4">
+        <button type="submit" class="btn-primary-orange">Save order changes</button>
+        <a asp-action="Details" asp-route-id="@Model.OrderId" class="btn-outline-soft">Discard</a>
+    </div>
+</form>

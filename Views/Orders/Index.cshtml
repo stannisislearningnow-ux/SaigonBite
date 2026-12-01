@@ -1,0 +1,26 @@
+@model List<OrderListItemVm>
+@{
+    ViewData["Title"] = "My orders";
+}
+<div class="page-heading">
+    <div><div class="eyebrow">ORDER HISTORY</div><h1>My orders</h1><p>View your past orders and follow each delivery step.</p></div>
+    <a asp-controller="Browse" asp-action="Index" class="btn-primary-orange">+ Start an order</a>
+</div>
+<div class="panel-card">
+    @if (Model.Count == 0)
+    {
+        <div class="empty-state">You haven't placed an order yet. Browse a hub to get started.</div>
+    }
+    else
+    {
+        @foreach (var order in Model)
+        {
+            <a asp-action="Details" asp-route-id="@order.OrderId" class="order-list-row">
+                <div><strong>@order.OrderNumber</strong><small>@order.HubName · @order.PlacedAt.ToString("dd MMM yyyy, HH:mm")</small></div>
+                <span class="status-pill status-@order.Status.Replace(" ","").ToLowerInvariant()">@order.Status</span>
+                <strong>@order.RoundedTotal.ToString("#,##0") ₫</strong>
+                <span class="row-chevron">›</span>
+            </a>
+        }
+    }
+</div>
