@@ -1,0 +1,4 @@
+@model BrandFormVm
+<div asp-validation-summary="All" class="validation-summary"></div>
+<div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control custom-input" maxlength="100"/><span asp-validation-for="Name" class="field-error"></span></div>
+<div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control custom-input" rows="4" maxlength="500"></textarea><span asp-validation-for="Description" class="field-error"></span></div>
