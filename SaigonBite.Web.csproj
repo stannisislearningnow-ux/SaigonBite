@@ -3,6 +3,7 @@
     <TargetFramework>net8.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <DefaultItemExcludesInProjectFolder>$(DefaultItemExcludesInProjectFolder);SaigonBite.UC1.Tests/**</DefaultItemExcludesInProjectFolder>
   </PropertyGroup>
   <!--
     This test project is nested under the web project directory. The Web SDK's
