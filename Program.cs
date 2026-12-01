@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using SaigonBite.Web.Data;
@@ -25,6 +27,18 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.Cookie.Name = "SaigonBite.Auth";
         options.SlidingExpiration = true;
         options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.Events.OnValidatePrincipal = async context =>
+        {
+            var idText = context.Principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (!int.TryParse(idText, out var userId))
+            {
+                context.RejectPrincipal();
+                return;
+            }
+            var db = context.HttpContext.RequestServices.GetRequiredService<SaigonBiteContext>();
+            var stillActive = await db.Users.AsNoTracking().AnyAsync(x => x.UserId == userId && x.IsActive);
+            if (!stillActive) context.RejectPrincipal();
+        };
     });
 
 builder.Services.AddAuthorization();
@@ -35,6 +49,10 @@ builder.Services.AddScoped<OrderWorkflowService>();
 builder.Services.AddScoped<RevenueReportService>();
 builder.Services.AddScoped<HubService>();
 builder.Services.AddScoped<HubUtilizationReportService>();
+builder.Services.AddScoped<AdminUserService>();
+builder.Services.AddScoped<SystemSettingsService>();
+builder.Services.AddScoped<VoucherAdminService>();
+builder.Services.AddScoped<CatalogAdminService>();
 builder.Services.AddScoped<DemoDataSeeder>();
 
 var app = builder.Build();
