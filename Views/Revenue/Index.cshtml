@@ -1,0 +1,30 @@
+@model RevenueReportVm
+@{
+    ViewData["Title"] = "Revenue report · R1";
+}
+<div class="page-heading">
+    <div><div class="eyebrow">ADMIN REPORT · R1</div><h1>Revenue overview</h1><p>Revenue by menu category and payment method, excluding Cancelled and Failed orders.</p></div>
+</div>
+<form method="get" class="report-filter panel-card">
+    <div><label class="form-label">From</label><input class="form-control custom-input" type="date" name="from" value="@Model.From.ToString("yyyy-MM-dd")" /></div>
+    <div><label class="form-label">To</label><input class="form-control custom-input" type="date" name="to" value="@Model.To.ToString("yyyy-MM-dd")" /></div>
+    <button type="submit" class="btn-primary-orange">Apply filters</button>
+</form>
+<div class="report-stat">
+    <span>Total revenue</span><strong>@Model.TotalRevenue.ToString("#,##0") ₫</strong>
+    <small>@Model.From.ToString("dd MMM yyyy") — @Model.To.ToString("dd MMM yyyy")</small>
+</div>
+<div class="report-grid">
+    <section class="panel-card"><h2>Revenue by category</h2>
+        @foreach (var row in Model.ByCategory)
+        {
+            <div class="report-row"><span>@row.Category</span><strong>@row.Revenue.ToString("#,##0") ₫</strong></div>
+        }
+    </section>
+    <section class="panel-card"><h2>Revenue by payment method</h2>
+        @foreach (var row in Model.ByPaymentMethod)
+        {
+            <div class="report-row"><span>@row.Method</span><strong>@row.Revenue.ToString("#,##0") ₫</strong></div>
+        }
+    </section>
+</div>
