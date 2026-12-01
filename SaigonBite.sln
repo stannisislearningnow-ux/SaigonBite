@@ -1,0 +1,27 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SaigonBite.Web", "SaigonBite.Web.csproj", "{A2BDBCC2-8A1D-4F68-90B9-4C4D5CC53C01}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SaigonBite.UC1.Tests", "SaigonBite.UC1.Tests\SaigonBite.UC1.Tests.csproj", "{9B5BD02F-0A94-40F6-9B7F-8F1CE6EAF6A9}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A2BDBCC2-8A1D-4F68-90B9-4C4D5CC53C01}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A2BDBCC2-8A1D-4F68-90B9-4C4D5CC53C01}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A2BDBCC2-8A1D-4F68-90B9-4C4D5CC53C01}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A2BDBCC2-8A1D-4F68-90B9-4C4D5CC53C01}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9B5BD02F-0A94-40F6-9B7F-8F1CE6EAF6A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9B5BD02F-0A94-40F6-9B7F-8F1CE6EAF6A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9B5BD02F-0A94-40F6-9B7F-8F1CE6EAF6A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9B5BD02F-0A94-40F6-9B7F-8F1CE6EAF6A9}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal
