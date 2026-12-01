@@ -1,0 +1,89 @@
+@model OperationsQueueVm
+@{
+    ViewData["Title"] = "Order operations";
+}
+<div class="page-heading">
+    <div><div class="eyebrow">ORDER LIFECYCLE · BR15</div><h1>Order queue</h1><p>Updates are validated by the service layer against the approved state machine.</p></div>
+    <span class="status-pill">@Model.Role</span>
+</div>
+<div class="panel-card">
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="empty-state">No orders currently require action.</div>
+    }
+    @foreach (var order in Model.Orders)
+    {
+        <article class="ops-order">
+            <div class="ops-order-head">
+                <div><strong>@order.OrderNumber</strong><small>@order.HubName · @order.Status</small></div>
+                <strong>@order.RoundedTotal.ToString("#,##0") ₫</strong>
+            </div>
+            <p class="ops-address">@order.DeliveryAddress</p>
+            @if (Model.Role == "SystemAdmin" && order.Status == "Ready")
+            {
+                <form asp-action="AssignShipper" method="post" class="ops-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="orderId" value="@order.OrderId" />
+                    <select class="form-select custom-input" name="shipperId" required>
+                        <option value="">Assign a shipper…</option>
+                        @foreach (var shipper in Model.Shippers)
+                        {
+                            <option value="@shipper.UserId">@shipper.DisplayName</option>
+                        }
+                    </select>
+                    <button type="submit" class="btn-outline-soft">Assign</button>
+                </form>
+            }
+            <div class="ops-actions">
+                @if (Model.Role == "KitchenStaff")
+                {
+                    @if (order.Status == "Placed")
+                    {
+                        <form asp-action="ChangeState" method="post">@Html.AntiForgeryToken()<input type="hidden" name="orderId" value="@order.OrderId" /><input type="hidden" name="targetStatus" value="Confirmed" /><button class="btn-primary-orange">Confirm order</button></form>
+                        <form asp-action="ChangeState" method="post">@Html.AntiForgeryToken()<input type="hidden" name="orderId" value="@order.OrderId" /><input type="hidden" name="targetStatus" value="Cancelled" /><input type="hidden" name="reason" value="Rejected by kitchen staff" /><button class="btn-danger-soft">Reject</button></form>
+                    }
+                    else if (order.Status == "Confirmed")
+                    {
+                        <form asp-action="ChangeState" method="post">@Html.AntiForgeryToken()<input type="hidden" name="orderId" value="@order.OrderId" /><input type="hidden" name="targetStatus" value="Preparing" /><button class="btn-primary-orange">Start preparing</button></form>
+                    }
+                    else if (order.Status == "Preparing")
+                    {
+                        <form asp-action="ChangeState" method="post">@Html.AntiForgeryToken()<input type="hidden" name="orderId" value="@order.OrderId" /><input type="hidden" name="targetStatus" value="Ready" /><button class="btn-primary-orange">Mark ready</button></form>
+                    }
+                }
+                @if (Model.Role == "Shipper")
+                {
+                    @if (order.Status == "Ready")
+                    {
+                        <form asp-action="ChangeState" method="post">@Html.AntiForgeryToken()<input type="hidden" name="orderId" value="@order.OrderId" /><input type="hidden" name="targetStatus" value="Out for Delivery" /><button class="btn-primary-orange">Pick up order</button></form>
+                    }
+                    else if (order.Status == "Out for Delivery")
+                    {
+                        <form asp-action="ChangeState" method="post" class="ops-deliver-form">@Html.AntiForgeryToken()<input type="hidden" name="orderId" value="@order.OrderId" /><input type="hidden" name="targetStatus" value="Delivered" />
+                            @if (order.PaymentMethod == "Cash on Delivery")
+                            {
+                                <label class="cash-check"><input type="checkbox" name="cashConfirmed" value="true" required /> I confirm COD cash was collected</label>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="cashConfirmed" value="false" />
+                            }
+                            <button class="btn-primary-orange">Mark delivered</button></form>
+                        <form asp-action="ChangeState" method="post">@Html.AntiForgeryToken()<input type="hidden" name="orderId" value="@order.OrderId" /><input type="hidden" name="targetStatus" value="Failed" /><input type="hidden" name="reason" value="Customer unreachable" /><button class="btn-danger-soft">Report failed</button></form>
+                    }
+                }
+                @if (Model.Role == "SystemAdmin")
+                {
+                    @if (order.Status == "Confirmed")
+                    {
+                        <form asp-action="ChangeState" method="post">@Html.AntiForgeryToken()<input type="hidden" name="orderId" value="@order.OrderId" /><input type="hidden" name="targetStatus" value="Cancelled" /><input type="hidden" name="reason" value="Cancelled by System Admin" /><button class="btn-danger-soft">Cancel confirmed order</button></form>
+                    }
+                    else
+                    {
+                        <span class="small-muted">Assign a shipper before dispatch (A-01).</span>
+                    }
+                }
+            </div>
+        </article>
+    }
+</div>
