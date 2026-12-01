@@ -12,6 +12,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/saigonbite.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/saigonbite-uc2.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin-management.css" asp-append-version="true" />
 </head>
 <body>
 <div class="app-shell">
@@ -67,7 +68,21 @@
                 <a asp-controller="HubUtilization" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "HubUtilization" ? "active" : "")">
                     <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M8 16v-5M13 16V6M18 16V9"/></svg></span>Hub utilization
                 </a>
-                <a asp-controller="Revenue" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Revenue" ? "active" : "")">
+                <a asp-controller="Brands" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Brands" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></svg></span>Brand management
+                </a>
+                <a asp-controller="MenuItems" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "MenuItems" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v7a3 3 0 0 0 6 0V3M7 3v18M16 3v18M16 3c4 2 4 7 0 9"/></svg></span>Menu management
+                </a>
+                <a asp-controller="Vouchers" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Vouchers" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4V7Z"/><path d="M13 7v2M13 13v2M13 19v-2"/></svg></span>Voucher management
+                </a>
+                <a asp-controller="Settings" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Settings" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 15.5A7.5 7.5 0 0 1 8.5 4 8 8 0 1 0 20 15.5Z"/><path d="M15 3v4M13 5h4"/></svg></span>Heavy-rain settings
+                </a>
+                <a asp-controller="AdminUsers" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminUsers" ? "active" : "")">
+                    <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M18 8v6M15 11h6"/></svg></span>User management
+                </a>                <a asp-controller="Revenue" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Revenue" ? "active" : "")">
                     <span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M8 16v-5M13 16V8M18 16V4"/></svg></span>Revenue report
                 </a>
             }
@@ -125,6 +140,13 @@
     const saigonBiteTranslations = {
         "Overview": "Tổng quan", "Browse hubs": "Khám phá bếp", "My orders": "Đơn hàng của tôi",
         "Order queue": "Hàng đợi đơn", "Revenue report": "Báo cáo doanh thu",
+        "Brand management": "Quản lý thương hiệu", "Menu management": "Quản lý thực đơn",
+        "Voucher management": "Quản lý mã giảm giá", "Heavy-rain settings": "Cài đặt mưa lớn",
+        "User management": "Quản lý người dùng", "Create brand": "Tạo thương hiệu",
+        "Create menu item": "Tạo món ăn", "Create voucher": "Tạo mã giảm giá",
+        "System settings": "Cài đặt hệ thống", "Heavy-rain mode": "Chế độ mưa lớn",
+        "Create account": "Tạo tài khoản", "Display name": "Tên hiển thị",
+        "Kitchen hub": "Bếp phụ trách", "Available for customer orders": "Hiển thị để khách đặt món",
         "Support centre": "Trung tâm hỗ trợ", "Settings": "Cài đặt", "Sign in": "Đăng nhập",
         "Sign out": "Đăng xuất", "Discover hubs": "Khám phá bếp", "Recommended hubs": "Bếp đề xuất",
         "Choose one kitchen for your entire order.": "Chọn một bếp cho toàn bộ đơn hàng.",

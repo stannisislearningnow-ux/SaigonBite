@@ -1,0 +1,4 @@
+@model MenuItemFormVm
+@{ ViewData["Title"] = "Edit menu item"; }
+<div class="uc2-page admin-page"><div class="page-heading"><div><div class="eyebrow">FR15 · MENU MANAGEMENT</div><h1>Edit menu item</h1><p>Change details, price or availability for future orders.</p></div><a asp-action="Index" class="btn-outline-soft">Back to menu</a></div><section class="panel-card admin-form-card"><form asp-action="Edit" asp-route-id="@Model.MenuItemId" method="post">@Html.AntiForgeryToken()<input asp-for="MenuItemId" type="hidden"/><partial name="_Form" model="Model"/><div class="uc2-form-actions"><a asp-action="Index" class="btn-outline-soft">Cancel</a><button class="btn-primary-orange" type="submit">Save changes</button></div></form></section></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

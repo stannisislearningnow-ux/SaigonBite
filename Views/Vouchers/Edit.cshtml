@@ -1,0 +1,4 @@
+@model VoucherFormVm
+@{ ViewData["Title"] = "Edit voucher"; }
+<div class="uc2-page admin-page"><div class="page-heading"><div><div class="eyebrow">FR16 · VOUCHER MANAGEMENT</div><h1>Edit voucher</h1><p>Existing orders keep the terms they captured at placement.</p></div><a asp-action="Index" class="btn-outline-soft">Back to vouchers</a></div><section class="panel-card admin-form-card"><form asp-action="Edit" asp-route-id="@Model.VoucherId" method="post">@Html.AntiForgeryToken()<input asp-for="VoucherId" type="hidden"/><partial name="_Form" model="Model"/><div class="uc2-form-actions"><a asp-action="Index" class="btn-outline-soft">Cancel</a><button class="btn-primary-orange" type="submit">Save changes</button></div></form></section></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
