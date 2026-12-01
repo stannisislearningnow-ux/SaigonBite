@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using SaigonBite.Web.Data.Entities;
 using SaigonBite.Web.Models;
 using SaigonBite.Web.Services;
 using Xunit;
@@ -144,5 +145,91 @@ public sealed class AdminManagementServiceTests
             db.Admin.UserId, db.Admin.UserId, false));
         await Assert.ThrowsAsync<DomainException>(() => service.SetActiveAsync(
             db.Admin.UserId, db.Customer.UserId, false));
+    }
+
+    [Fact]
+    public async Task Inactive_menu_item_without_order_history_can_be_permanently_deleted()
+    {
+        await using var db = await SqliteTestDatabase.CreateAsync();
+        var service = new CatalogAdminService(db.Context);
+        var id = await service.CreateMenuItemAsync(new MenuItemCommand(
+            db.MenuItem.BrandId, "Unused Pho", "Noodles", null, 75_000m, true));
+        await service.SetMenuItemActiveAsync(id, false);
+
+        await service.DeleteMenuItemPermanentlyAsync(id);
+
+        Assert.False(await db.Context.MenuItems.AnyAsync(x => x.MenuItemId == id));
+    }
+
+    [Fact]
+    public async Task Menu_item_used_in_order_history_cannot_be_permanently_deleted()
+    {
+        await using var db = await SqliteTestDatabase.CreateAsync();
+        var service = new CatalogAdminService(db.Context);
+        var id = await service.CreateMenuItemAsync(new MenuItemCommand(
+            db.MenuItem.BrandId, "Historical Pho", "Noodles", null, 75_000m, true));
+        await service.SetMenuItemActiveAsync(id, false);
+        var order = await db.AddOrderAsync("Placed");
+        db.Context.OrderLines.Add(new OrderLine
+        {
+            OrderId = order.OrderId,
+            MenuItemId = id,
+            ItemNameSnapshot = "Historical Pho",
+            CategorySnapshot = "Noodles",
+            UnitPriceSnapshot = 75_000m,
+            Quantity = 1,
+            LineTotal = 75_000m
+        });
+        await db.Context.SaveChangesAsync();
+
+        await Assert.ThrowsAsync<DomainException>(() => service.DeleteMenuItemPermanentlyAsync(id));
+        Assert.True(await db.Context.MenuItems.AnyAsync(x => x.MenuItemId == id));
+    }
+
+    [Fact]
+    public async Task Active_menu_item_must_be_deactivated_before_permanent_deletion()
+    {
+        await using var db = await SqliteTestDatabase.CreateAsync();
+        var service = new CatalogAdminService(db.Context);
+        await Assert.ThrowsAsync<DomainException>(() => service.DeleteMenuItemPermanentlyAsync(db.MenuItem.MenuItemId));
+        Assert.True(await db.Context.MenuItems.AnyAsync(x => x.MenuItemId == db.MenuItem.MenuItemId));
+    }
+
+    [Fact]
+    public async Task Inactive_brand_without_menu_items_can_be_permanently_deleted_and_hub_links_are_removed()
+    {
+        await using var db = await SqliteTestDatabase.CreateAsync();
+        var service = new CatalogAdminService(db.Context);
+        var brand = new SaigonBite.Web.Data.Entities.Brand
+        {
+            Name = "Unused Brand",
+            Description = "No menu items",
+            IsActive = true
+        };
+        db.Context.Brands.Add(brand);
+        await db.Context.SaveChangesAsync();
+        db.Context.HubBrands.Add(new SaigonBite.Web.Data.Entities.HubBrand
+        {
+            HubId = db.Hub.HubId,
+            BrandId = brand.BrandId
+        });
+        await db.Context.SaveChangesAsync();
+        await service.SetBrandActiveAsync(brand.BrandId, false);
+
+        await service.DeleteBrandPermanentlyAsync(brand.BrandId);
+
+        Assert.False(await db.Context.Brands.AnyAsync(x => x.BrandId == brand.BrandId));
+        Assert.False(await db.Context.HubBrands.AnyAsync(x => x.BrandId == brand.BrandId));
+    }
+
+    [Fact]
+    public async Task Brand_with_menu_items_cannot_be_permanently_deleted()
+    {
+        await using var db = await SqliteTestDatabase.CreateAsync();
+        var service = new CatalogAdminService(db.Context);
+        await service.SetBrandActiveAsync(db.MenuItem.BrandId, false);
+
+        await Assert.ThrowsAsync<DomainException>(() => service.DeleteBrandPermanentlyAsync(db.MenuItem.BrandId));
+        Assert.True(await db.Context.Brands.AnyAsync(x => x.BrandId == db.MenuItem.BrandId));
     }
 }

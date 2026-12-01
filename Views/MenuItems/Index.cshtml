@@ -1,6 +1,58 @@
 @model MenuItemIndexVm
 @{ ViewData["Title"] = "Menu management"; }
-<div class="uc2-page admin-page"><div class="page-heading"><div><div class="eyebrow">ADMIN WORKSPACE · FR15</div><h1>Menu management</h1><p>Maintain dish details, prices and customer availability.</p></div><a asp-action="Create" class="btn-primary-orange">+ Create menu item</a></div>
-<section class="panel-card uc2-table-card"><div class="table-responsive"><table class="table align-middle uc2-table"><thead><tr><th>Menu item</th><th>Brand</th><th>Category</th><th>Price</th><th>Availability</th><th>Record</th><th class="text-end">Actions</th></tr></thead><tbody>
-@foreach(var item in Model.Items){<tr><td><strong>@item.Name</strong><small class="d-block text-muted">#ITEM-@item.MenuItemId.ToString("000")</small></td><td>@item.BrandName</td><td>@item.Category</td><td>@item.Price.ToString("N0") VND</td><td><span class="uc2-status @(item.IsAvailable && item.IsActive ? "normal" : "inactive")">@(item.IsAvailable && item.IsActive ? "Available" : "Unavailable")</span></td><td><span class="uc2-status @(item.IsActive ? "normal" : "inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td><td class="text-end"><div class="uc2-action-group"><a asp-action="Edit" asp-route-id="@item.MenuItemId" class="btn-outline-soft btn-sm">Edit</a><form asp-action="SetAvailability" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@item.MenuItemId"/><input type="hidden" name="available" value="@(!item.IsAvailable)"/><button type="submit" class="btn-outline-soft btn-sm">@(item.IsAvailable ? "Mark unavailable" : "Make available")</button></form><form asp-action="SetActive" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@item.MenuItemId"/><input type="hidden" name="active" value="@(!item.IsActive)"/><button type="submit" class="uc2-link-danger">@(item.IsActive ? "Deactivate" : "Reactivate")</button></form></div></td></tr>}
-</tbody></table></div><div class="uc2-table-note">Unavailable or inactive items are excluded from new customer baskets. Existing order-line snapshots remain intact.</div></section></div>
+<div class="uc2-page admin-page">
+    <div class="page-heading">
+        <div><div class="eyebrow">ADMIN WORKSPACE Â· FR15</div><h1>Menu management</h1><p>Maintain dish details, prices and customer availability.</p></div>
+        <a asp-action="Create" class="btn-primary-orange">+ Create menu item</a>
+    </div>
+    <section class="panel-card uc2-table-card">
+        <div class="table-responsive">
+            <table class="table align-middle uc2-table">
+                <thead><tr><th>Menu item</th><th>Brand</th><th>Category</th><th>Price</th><th>Availability</th><th>Record</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    <tr>
+                        <td><strong>@item.Name</strong><small class="d-block text-muted">#ITEM-@item.MenuItemId.ToString("000")</small></td>
+                        <td>@item.BrandName</td>
+                        <td>@item.Category</td>
+                        <td>@item.Price.ToString("N0") VND</td>
+                        <td><span class="uc2-status @(item.IsAvailable && item.IsActive ? "normal" : "inactive")">@(item.IsAvailable && item.IsActive ? "Available" : "Unavailable")</span></td>
+                        <td><span class="uc2-status @(item.IsActive ? "normal" : "inactive")">@(item.IsActive ? "Active" : "Inactive")</span></td>
+                        <td class="text-end">
+                            <div class="uc2-action-group">
+                                <a asp-action="Edit" asp-route-id="@item.MenuItemId" class="btn-outline-soft btn-sm">Edit</a>
+                                <form asp-action="SetAvailability" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.MenuItemId" />
+                                    <input type="hidden" name="available" value="@(!item.IsAvailable)" />
+                                    <button type="submit" class="btn-outline-soft btn-sm">@(item.IsAvailable ? "Mark unavailable" : "Make available")</button>
+                                </form>
+                                <form asp-action="SetActive" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@item.MenuItemId" />
+                                    <input type="hidden" name="active" value="@(!item.IsActive)" />
+                                    <button type="submit" class="uc2-link-danger">@(item.IsActive ? "Deactivate" : "Reactivate")</button>
+                                </form>
+                                @if (!item.IsActive && item.OrderLineCount == 0)
+                                {
+                                    <form asp-action="DeletePermanently" method="post" onsubmit="return confirm('Permanently delete this menu item? This cannot be undone.');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.MenuItemId" />
+                                        <button type="submit" class="uc2-link-danger">Delete permanently</button>
+                                    </form>
+                                }
+                                else if (!item.IsActive)
+                                {
+                                    <small class="text-muted" title="Historical order lines reference this item.">Keep for history Â· @item.OrderLineCount order line(s)</small>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="uc2-table-note">Only inactive menu items with zero historical order lines can be permanently deleted. Referenced items remain deactivated so old orders and R1 remain readable.</div>
+    </section>
+</div>
